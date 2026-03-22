@@ -1,0 +1,681 @@
+P16 assembler v1.5 (Feb  9 2024)	projeto_final.lst	Wed Jun 05 21:53:07 2024
+
+Sections
+Index   Name            Address   Size
+0       startup         0000      0014 20
+1       .text           0014      01FA 506
+2       .data           020E      0018 24
+3       .stack          0226      0040 64
+
+Symbols
+Name                    Type      Value       Section
+_start                  LABEL     0004 4      startup
+addr_CROSSING_TIME      LABEL     020C 524    .text
+BLINK_TIME              ABSOLUTE  0005 5      startup
+config_button           LABEL     01D0 464    .text
+CONFIG_BUTTON           ABSOLUTE  0010 16     startup
+config_l1_l2            LABEL     0138 312    .text
+config_led_off          LABEL     015A 346    .text
+config_led_on           LABEL     014C 332    .text
+counter                 LABEL     0214 532    .data
+CPSR_BIT_I              ABSOLUTE  0010 16     startup
+CROSSING_TIME           LABEL     0216 534    .data
+crossing_time_on        LABEL     0194 404    .text
+end_button              LABEL     01EA 490    .text
+end_get                 LABEL     01C8 456    .text
+end_if                  LABEL     004C 76     .text
+get_button              LABEL     01AA 426    .text
+get_CROSSING_TIME       LABEL     01EE 494    .text
+if_2                    LABEL     0158 344    .text
+if_config               LABEL     003C 60     .text
+if_inicial              LABEL     0036 54     .text
+if_peao                 LABEL     0044 68     .text
+if_TIME                 LABEL     01A6 422    .text
+if_transition           LABEL     01C2 450    .text
+inical_led_off          LABEL     011C 284    .text
+inicial_l1              LABEL     0104 260    .text
+inicial_led_on          LABEL     0110 272    .text
+inport_addr             LABEL     0094 148    .text
+INPORT_ADDRESS          ABSOLUTE  FF80 65408  startup
+inport_read             LABEL     008E 142    .text
+isr                     LABEL     0050 80     .text
+isr_addr                LABEL     0012 18     startup
+line#72                 LABEL     000C 12     startup
+main                    LABEL     0014 20     .text
+main_addr               LABEL     0010 16     startup
+main_loop               LABEL     0028 40     .text
+MODE_G                  ABSOLUTE  0020 32     startup
+MODE_MASK               ABSOLUTE  0030 48     startup
+MODE_R                  ABSOLUTE  0010 16     startup
+MODE_YELLOW             ABSOLUTE  0030 48     startup
+outport_addr            LABEL     00C4 196    .text
+OUTPORT_ADDRESS         ABSOLUTE  FFC0 65472  startup
+outport_clear_bits      LABEL     00A4 164    .text
+outport_img             LABEL     020E 526    .data
+outport_img_addr        LABEL     00EE 238    .text
+outport_init            LABEL     00B4 180    .text
+OUTPORT_INIT_VAL        ABSOLUTE  0000 0      startup
+outport_set_bits        LABEL     0096 150    .text
+outport_write           LABEL     00BE 190    .text
+outport_write_bits      LABEL     007A 122    .text
+PEDESTRIAN_BUTTON       ABSOLUTE  0001 1      startup
+PEDESTRIAN_LIGHT_G      ABSOLUTE  0008 8      startup
+PEDESTRIAN_LIGHT_R      ABSOLUTE  0004 4      startup
+PEDESTRIAN_LIGHT_YELLOW ABSOLUTE  000C 12     startup
+PEDESTRIAN_MASK         ABSOLUTE  000C 12     startup
+previous_button         LABEL     0212 530    .data
+previous_button_addr    LABEL     01CE 462    .text
+PTC_ADDR                LABEL     00F6 246    .text
+PTC_ADDRESS             ABSOLUTE  FF40 65344  startup
+ptc_clr_irq             LABEL     00F0 240    .text
+PTC_CMD_START           ABSOLUTE  0000 0      startup
+PTC_CMD_STOP            ABSOLUTE  0001 1      startup
+ptc_get_value           LABEL     00E8 232    .text
+ptc_init                LABEL     00C6 198    .text
+ptc_start               LABEL     00D8 216    .text
+ptc_stop                LABEL     00E0 224    .text
+PTC_TC                  ABSOLUTE  0004 4      startup
+PTC_TCR                 ABSOLUTE  0000 0      startup
+PTC_TIR                 ABSOLUTE  0006 6      startup
+PTC_TMR                 ABSOLUTE  0002 2      startup
+return_0                LABEL     01C6 454    .text
+return_1_config         LABEL     01E6 486    .text
+reutrn_0_config         LABEL     01E2 482    .text
+STACK_SIZE              ABSOLUTE  0040 64     startup
+stack_top               LABEL     0266 614    .stack
+stack_top_addr          LABEL     000E 14     startup
+state_config            LABEL     0132 306    .text
+STATE_CONFIG            ABSOLUTE  0001 1      startup
+state_inicial           LABEL     00F8 248    .text
+STATE_INICIAL           ABSOLUTE  0000 0      startup
+STATE_PEAO              ABSOLUTE  0002 2      startup
+state_peao              LABEL     017C 380    .text
+sysclk                  LABEL     0210 528    .data
+sysclk_addr             LABEL     0078 120    .text
+SYSCLK_FREQ             ABSOLUTE  0064 100    startup
+sysclk_get_ticks        LABEL     0066 102    .text
+sysclk_init             LABEL     006C 108    .text
+TIME                    ABSOLUTE  00E0 224    startup
+TRAFFIC_LIGHT_G         ABSOLUTE  0002 2      startup
+TRAFFIC_LIGHT_R         ABSOLUTE  0001 1      startup
+TRAFFIC_LIGHT_YELLOW    ABSOLUTE  0003 3      startup
+TRAFFIC_MASK            ABSOLUTE  0003 3      startup
+wait_led_config_off     LABEL     016E 366    .text
+wait_led_off            LABEL     0126 294    .text
+
+Code listing
+   1           	; Ficheiro:  projeto_final.S
+   2           	; Descricao: Projeto final de Arquitetura de Computadores
+   3           	; Autor:     Carolina Coelho, Renata Castanheira, Bernardo Silva 
+   4           	; Data:      05-06-2024
+   5           	
+   6           	; USAR CLK - 10HZ ou 1KHZ ou 100KHZ
+   7           	
+   8           	; Definicao dos valores dos simbolos utilizados no programa
+   9           	
+  10           	
+  11          			.equ 	CPSR_BIT_I, 0b010000          ; Mascara para o bit I do registo CPSR
+  12           	
+  13           		
+  14           			;Definições do circuito pTC
+  15           			    
+  16          			.equ     PTC_ADDRESS,  0xFF40        ; Endereco do circuito pTC
+  17          			.equ     PTC_TCR, 0                    ; Deslocamento do registo TCR do pTC
+  18          			.equ     PTC_TMR, 2                    ; Deslocamento do registo TMR do pTC
+  19          			.equ     PTC_TC,  4                    ; Deslocamento do registo TC do pTC
+  20          			.equ     PTC_TIR, 6                    ; Deslocamento do registo TIR do pTC
+  21          			.equ     PTC_CMD_START, 0            ; Comando para iniciar a contagem no pTC
+  22          			.equ     PTC_CMD_STOP, 1             ; Comando para parar a contagem no pTC
+  23          			.equ     SYSCLK_FREQ, 100            ; Intervalo de contagem do circuito pTC que suporta a implementação do sysclk
+  24           			
+  25           			; Definicoes do porto de entrada
+  26          			.equ     INPORT_ADDRESS, 0xFF80       ; Endereco do porto de entrada
+  27           			
+  28           			; Definicoes do porto de saida
+  29          			.equ     OUTPORT_ADDRESS, 0xFFC0       ; Endereco do porto de saida
+  30          			.equ	 OUTPORT_INIT_VAL, 0            ; Valor inicial do porto de saida
+  31          			.equ     STACK_SIZE, 64
+  32           	
+  33          			.equ     BLINK_TIME, 5 ; tempo de piscar 
+  34           			
+  35           			;In_Port
+  36          			.equ     PEDESTRIAN_BUTTON, 0x01 ; 00000001
+  37          			.equ     CONFIG_BUTTON, 0x10 ; 00010000
+  38          			.equ     TIME, 0xE0 ; 1110 0000
+  39           		
+  40           			;Out_Port		
+  41          			.equ     TRAFFIC_LIGHT_R, 0x01 ; TRAFIC_LIGHT = Vermelho 
+  42          			.equ     TRAFFIC_LIGHT_G, 0x02 ; TRAFIC_LIGHT = Verde 
+  43          			.equ     TRAFFIC_LIGHT_YELLOW, 0X03; TRAFIC_LIGHT = Amarelo
+  44          			.equ     PEDESTRIAN_LIGHT_R, 0x04 ; PEDESTRIAN_LIGHT = Vermelho  
+  45          			.equ     PEDESTRIAN_LIGHT_G, 0x08 ; PEDESTRIAN_LIGHT = Verde
+  46          			.equ     PEDESTRIAN_LIGHT_YELLOW, 0X0C ; PEDESTRIAN_LIGHT = Amarelo 
+  47          			.equ     MODE_R, 0x10 ; MODE_LIGHT = Vermelho  
+  48          			.equ     MODE_G, 0x20 ; MODE_LIGHT = Verde
+  49          			.equ     MODE_YELLOW, 0x30 ;  MODE_LIGHT = Amarelo 
+  50           		
+  51           	
+  52           			;ESTADOS
+  53          			.equ     STATE_INICIAL,0 
+  54          			.equ     STATE_CONFIG, 1
+  55          			.equ     STATE_PEAO,2
+  56           			
+  57           			;LEDS
+  58          			.equ     TRAFFIC_MASK, 0X03 ; 00000011 
+  59          			.equ     MODE_MASK, 0X30 ;00110000
+  60          			.equ     PEDESTRIAN_MASK, 0X0C ; 00001100
+  61           	
+  62           	.text
+  63           	
+  64           		.section startup
+  65 0000 01 58		b	_start
+  66 0002 7F 0C		ldr	pc, isr_addr
+  67           	_start:
+  68 0004 4D 0C		ldr	sp, stack_top_addr
+  69 0006 80 B7	    mov r0, pc
+  70 0008 0E A2	    add lr, r0, #4
+  71 000A 2F 0C		ldr	pc, main_addr
+  72 000C FF 5B	    b   .
+  73           	
+  74           	stack_top_addr:
+  75 000E 66 02		.word	stack_top
+  76           	main_addr:
+  77 0010 14 00		.word	main
+  78           	isr_addr:
+  79 0012 50 00		.word	isr
+  80           	
+  81           	; Seccao:    text
+  82           	; Descricao: Guarda o código do programa
+  83           	;
+  84           		.text
+  85           	; Rotina:    main
+  86           	; Descricao: O programa começa por inicializar uma porta de saída (outport_init) e o clock do sistema (sysclk_init).
+  87           	; Em seguida, ele desativa as interrupções (habilitando o bit 1 do registrador CPSR). Defenimos o registo (R6), ou seja,
+  88           	; o retorno da nossa rotina crossin_time no tempo inicial (10s).
+  89           	; Entra no main_loop que faz o seguinte:
+  90           	; - Verifica o estado do botão config, se está a 0 ou a 1
+  91           	; - Verifica de seguida o botão pedestre, ou seja, se houve transição.
+  92           	; - Inicia o modo inicial ou config ou pedestre dependendo do registo (r3) se é 0,1,2
+  93           	
+  94           	main:
+  95 0014 04 24	    push r4
+  96 0016 00 60		mov	r0, #OUTPORT_INIT_VAL
+  97 0018 4D 5C		bl	outport_init  ; Inicializa o porto de saída
+  98 001A 40 66		mov	r0, #SYSCLK_FREQ
+  99 001C 27 5C		bl	sysclk_init  ; Inicializa o clock do sistema
+ 100 001E 46 66		mov r6, #100 ; inicializar a constante r6 do crossing_time
+ 101 0020 60 B0		mrs	r0, cpsr ; mover o conteudo do cpsr para o registo R0
+ 102 0022 01 61		mov	r1, #CPSR_BIT_I ;mover o I para o registo R1 
+ 103 0024 80 C8		orr	r0, r0, r1; colocar o I=1, para ativar o modo interrupeção
+ 104 0026 40 B0		msr	cpsr, r0  ; Move o valor atualizado para CPSR
+ 105           	main_loop:
+ 106 0028 03 60		mov r3, #0 ; r3= state, Inicia o state (estado) do programa como 0, ou seja, state_inicial, pois este é defenido como 0
+ 107 002A D2 5C		bl config_button
+ 108 002C 30 B8		cmp r3,r0
+ 109 002E 81 4C		blo state_config
+ 110 0030 BC 5C		bl get_button ; r0 = BOTAO 
+ 111 0032 30 B8		cmp r3,r0
+ 112 0034 A3 4C		blo state_peao  
+ 113           	if_inicial:
+ 114 0036 01 60		mov r1,#STATE_INICIAL
+ 115 0038 B0 B8		cmp r3,r1 ; se for igual vai para o estado 0 (estado inical)
+ 116 003A 5E 40		bzs state_inicial
+ 117           	if_config:
+ 118 003C 13 60		mov r3, #1
+ 119 003E 11 60		mov r1, #STATE_CONFIG
+ 120 0040 B0 B8		cmp r3,r1 ; se for igual vai para o estado 1 (estado config)
+ 121 0042 77 40		bzs state_config
+ 122           	if_peao:
+ 123 0044 23 60		mov r3, #2
+ 124 0046 21 60		mov r1, #STATE_PEAO
+ 125 0048 B0 B8		cmp r3,r1 ; se for igual vai para o estado 2 (estado manutenção/configuração)
+ 126 004A 98 40		beq state_peao
+ 127           	end_if:
+ 128 004C ED 5B		b main_loop
+ 129 004E 04 04		pop r4
+ 130           	
+ 131           	; Rotina:    isr
+ 132           	; Descricao: Incrementa o valor da variável global sysclk.
+ 133           	
+ 134           	isr:
+ 135 0050 0E 24	    push    lr
+ 136 0052 01 24	    push     r1	
+ 137 0054 00 24	    push     r0
+ 138 0056 07 5C	    bl    sysclk_get_ticks
+ 139 0058 80 A0	    add    r0, r0, #1
+ 140 005A 10 20	    str    r0, [r1]
+ 141 005C 49 5C	    bl    ptc_clr_irq
+ 142 005E 00 04	    pop     r0
+ 143 0060 01 04	    pop     r1
+ 144 0062 0E 04		pop lr
+ 145 0064 20 B0		movs pc,lr
+ 146           		
+ 147           	; Rotina:    sysclk_get_ticks
+ 148           	; Descricao: Devolve o valor corrente da variᶥl global sysclk.
+ 149           	;            Interface exemplo: uint16_t sysclk_get_ticks ( );
+ 150           	
+ 151           	
+ 152           	sysclk_get_ticks:
+ 153 0066 81 0C	    ldr    r1, sysclk_addr
+ 154 0068 10 00	    ldr    r0, [r1]
+ 155 006A 0F B7	    mov     pc, lr
+ 156           	
+ 157           	; Rotina:    sysclk_init
+ 158           	; Descricao: Inicia uma nova contagem no periferico pTC com o intervalo de
+ 159           	;            contagem recebido em R0, em ticks, limpando eventuais pedidos de
+ 160           	;            interrupcao pendentes e iniciando com o valor zero a variavel
+ 161           	;            global sysclk.
+ 162           	;            Interface exemplo: void sysclk_init( uint8_t interval );
+ 163           	; Entradas:  R0 - Valor do novo intervalo de contagem, em ticks.
+ 164           	; Efeitos:   Inicia a contagem no periferico a partir do valor zero, limpando
+ 165           	;            eventuais pedidos de interrupcao pendentes e iniciando com o
+ 166           	;            valor zero a variavel global sysclk
+ 167           	
+ 168           	sysclk_init:
+ 169 006C 0E 24	    push       lr
+ 170 006E 2B 5C	    bl         ptc_init
+ 171 0070 00 60	    mov        r0, #0
+ 172 0072 21 0C	    ldr        r1, sysclk_addr
+ 173 0074 10 20	    str        r0, [r1]
+ 174 0076 0F 04	    pop     pc
+ 175           	
+ 176           	
+ 177           	sysclk_addr:
+ 178 0078 10 02		.word sysclk
+ 179           	
+ 180           	
+ 181           	; Rotina: outport_write_bits 
+ 182           	; Descricao: atribui aos bits do porto de saida identificados com o valor lógico um em r0 o valor dos bits correspondentes de r1
+ 183           	
+ 184           	outport_write_bits:
+ 185 007A 0E 24		push lr
+ 186 007C 82 0F		ldr r2, outport_img_addr
+ 187 007E 23 00		ldr r3, [ r2, #0]
+ 188 0080 81 C0		and r1, r0, r1
+ 189 0082 10 B0		mvn r0, r0
+ 190 0084 30 C0		and r0, r3, r0
+ 191 0086 80 C8		orr r0, r0, r1
+ 192 0088 20 28		strb r0, [ r2, #0]
+ 193 008A 19 5C		bl outport_write
+ 194 008C 0F 04		pop pc
+ 195           	
+ 196           	; Rotina:    inport_read
+ 197           	; Descricao: Adquire e devolve o valor corrente do porto de entrada.
+ 198           	
+ 199           	inport_read:
+ 200 008E 21 0C		ldr	r1, inport_addr
+ 201 0090 10 08		ldrb	r0, [r1, #0]
+ 202 0092 0F B7		mov	pc, lr
+ 203           	
+ 204           	inport_addr:
+ 205 0094 80 FF		.word	INPORT_ADDRESS
+ 206           	
+ 207           	; Rotina:    outport_set_bits
+ 208           	; Descricao: Atribui o valor logico 1 aos bits do porto de saida identificados
+ 209           	
+ 210           	outport_set_bits:
+ 211 0096 0E 24		push	lr
+ 212 0098 A1 0E		ldr	r1, outport_img_addr
+ 213 009A 12 08		ldrb	r2, [r1, #0]
+ 214 009C 20 C8		orr	r0, r2, r0
+ 215 009E 10 28		strb	r0, [r1, #0]
+ 216 00A0 0E 5C		bl	outport_write
+ 217 00A2 0F 04		pop	pc
+ 218           	
+ 219           	
+ 220           	; Rotina:    outport_clear_bits
+ 221           	; Descricao: Atribui o valor logico 0 aos bits do porto de saida identificados
+ 222           	
+ 223           	outport_clear_bits:
+ 224 00A4 0E 24		push lr
+ 225 00A6 31 0E		ldr	r1, outport_img_addr
+ 226 00A8 12 08		ldrb r2, [r1, #0]
+ 227 00AA 10 B0		mvn	r0, r0
+ 228 00AC 20 C0		and	r0, r2, r0
+ 229 00AE 10 28		strb r0, [r1]
+ 230 00B0 06 5C		bl	outport_write
+ 231 00B2 0F 04		pop	pc
+ 232           	
+ 233           	
+ 234           	; Rotina:    outport_init
+ 235           	; Descricao: Faz a iniciacao do porto de saida, nele estabelecendo o valor recebido em r0.
+ 236           	
+ 237           	outport_init:
+ 238 00B4 0E 24		push	lr
+ 239 00B6 B1 0D		ldr	r1, outport_img_addr
+ 240 00B8 10 28		strb	r0, [r1]
+ 241 00BA 01 5C		bl	outport_write
+ 242 00BC 0F 04		pop	pc
+ 243           	
+ 244           	; Rotina:    outport_write
+ 245           	; Descricao: Escreve no porto de saida o valor recebido em R0.
+ 246           	
+ 247           	outport_write:
+ 248 00BE 21 0C		ldr	r1, outport_addr
+ 249 00C0 10 28		strb	r0, [r1, #0]
+ 250 00C2 0F B7		mov	pc, lr
+ 251           	
+ 252           	outport_addr:
+ 253 00C4 C0 FF	 .word OUTPORT_ADDRESS
+ 254           	
+ 255           	
+ 256           	; Gestor de periférico para o Pico Timer/Counter (pTC)
+ 257           	;
+ 258           	
+ 259           	; Rotina:    ptc_init
+ 260           	; Descricao: Faz a iniciacao do periférico pTC, habilitando o seu funcionamento
+ 261           	;            em modo continuo e com o intervalo de contagem recebido em R0, em
+ 262           	;            ticks.
+ 263           	;            Interface exemplo: void ptc_init( uint8_t interval );
+ 264           	; Entradas:  R0 - Valor do novo intervalo de contagem, em ticks.
+ 265           	; Efeitos:   Inicia a contagem no periferico a partir do valor zero, limpando
+ 266           	;            o pedido de interrupcao eventualmente pendente.
+ 267           	ptc_init:
+ 268 00C6 0E 24	    push    lr
+ 269 00C8 61 0D		ldr	r1, PTC_ADDR
+ 270 00CA 12 60		mov	r2, #PTC_CMD_STOP
+ 271 00CC 12 28		strb	r2, [r1, #PTC_TCR]
+ 272 00CE 10 29		strb	r0, [r1, #PTC_TMR]
+ 273 00D0 0F 5C	    bl  ptc_clr_irq
+ 274 00D2 02 60		mov	r2, #PTC_CMD_START
+ 275 00D4 12 28		strb	r2, [r1, #PTC_TCR]
+ 276 00D6 0F 04		pop pc
+ 277           	
+ 278           	; Rotina:    ptc_start
+ 279           	; Descricao: Habilita a contagem no periferico pTC.
+ 280           	;            Interface exemplo: void ptc_start( );
+ 281           	; Entradas:  -
+ 282           	; Saidas:    -
+ 283           	; Efeitos:   -
+ 284           	ptc_start:
+ 285 00D8 E0 0C		ldr	r0, PTC_ADDR
+ 286 00DA 01 60		mov	r1, #PTC_CMD_START
+ 287 00DC 01 28		strb	r1, [r0, #PTC_TCR]
+ 288 00DE 0F B7		mov	pc, lr
+ 289           	
+ 290           	; Rotina:    ptc_stop
+ 291           	; Descricao: Para a contagem no periferico pTC.
+ 292           	;            Interface exemplo: void ptc_stop( );
+ 293           	; Entradas:  -
+ 294           	; Saidas:    -
+ 295           	; Efeitos:   O valor do registo TC do periferico e colocado a zero.
+ 296           	ptc_stop:
+ 297 00E0 A0 0C		ldr	r0, PTC_ADDR
+ 298 00E2 11 60		mov	r1, #PTC_CMD_STOP
+ 299 00E4 01 28		strb	r1, [r0, #PTC_TCR]
+ 300 00E6 0F B7		mov	pc, lr
+ 301           	
+ 302           	
+ 303           	; Rotina:    ptc_get_value
+ 304           	; Descricao: Devolve o valor corrente da contagem do periferico pTC.
+ 305           	;            Interface exemplo: uint8_t ptc_get_value( );
+ 306           	; Saidas:    R0 - O valor corrente do registo TC do periferico.
+ 307           	
+ 308           	ptc_get_value:
+ 309 00E8 61 0C		ldr	r1, PTC_ADDR
+ 310 00EA 10 0A		ldrb	r0, [r1, #PTC_TC]
+ 311 00EC 0F B7		mov	pc, lr
+ 312           	
+ 313           	
+ 314           	outport_img_addr:
+ 315 00EE 0E 02		.word outport_img
+ 316           	
+ 317           	; Rotina:    ptc_clr_irq
+ 318           	; Descricao: Sinaliza o periferico pTC que foi atendido um pedido de
+ 319           	;            interrupção.
+ 320           	;            Interface exemplo: void ptc_clr_irq( );
+ 321           	; Entradas:  -
+ 322           	; Saidas:    -
+ 323           	; Efeitos:   -
+ 324           	ptc_clr_irq:
+ 325 00F0 20 0C		ldr	r0, PTC_ADDR
+ 326 00F2 01 2B		strb	r1, [r0, #PTC_TIR]
+ 327 00F4 0F B7		mov	pc, lr
+ 328           	
+ 329           	PTC_ADDR:
+ 330 00F6 40 FF		.word	PTC_ADDRESS
+ 331           	
+ 332           	; Rotina:    state_inicial
+ 333           	; Descricao: O sistema encontra-se num estado em que o LED L1 apresenta uma luz amarela
+ 334           	;a piscar ao ritmo de 0,5 segundos (amarelo intermitente) e o LED L2 apresenta uma luz
+ 335           	;vermelha permanentemente acesa, assim como o L3 apresenta uma luz verde premanentemente acesa
+ 336           	
+ 337           	state_inicial:
+ 338 00F8 00 63		mov R0, #MODE_MASK  ;configuração do l3
+ 339 00FA 01 62		mov R1, #MODE_G	  ;configuração do l3
+ 340 00FC BE 5F		bl outport_write_bits ; configuração do l3
+ 341 00FE C0 60		mov R0, #PEDESTRIAN_MASK ;configuração do l2
+ 342 0100 41 60		mov R1, #PEDESTRIAN_LIGHT_R ;configuração do l2 
+ 343 0102 BB 5F		bl outport_write_bits ;configuração do l2	
+ 344           	inicial_l1:
+ 345 0104 30 60		mov R0, #TRAFFIC_MASK ;configuração do l1
+ 346 0106 31 60		mov R1, #TRAFFIC_LIGHT_YELLOW ;configuração do l1
+ 347 0108 B8 5F		bl outport_write_bits
+ 348 010A AD 5F		bl sysclk_get_ticks
+ 349 010C 05 B0	    mov r5, r0
+ 350 010E 00 58		b  inicial_led_on
+ 351           	inicial_led_on:
+ 352 0110 AA 5F		bl sysclk_get_ticks
+ 353 0112 80 8A		sub r0, r0, r5 ; decrementar o tempo 
+ 354 0114 52 60		mov R2, #BLINK_TIME
+ 355 0116 00 B9		cmp r0, r2
+ 356 0118 01 48		bhs inical_led_off ; se for maior ou igual vai para o if
+ 357 011A FA 5B		b inicial_led_on ; se nao vai para o inicio fazendo um loop ate ser menor para puder desligar
+ 358           	inical_led_off:
+ 359 011C 30 60		mov r0, #TRAFFIC_MASK
+ 360 011E 01 60		mov r1, #0x00
+ 361 0120 AC 5F		bl outport_write_bits ; em vez do clear bits uso o write bits para escrever o que ta no r1 (pôr a 0)
+ 362 0122 A1 5F		bl sysclk_get_ticks
+ 363 0124 05 B0	    mov r5, r0
+ 364           	wait_led_off:
+ 365 0126 9F 5F		bl sysclk_get_ticks
+ 366 0128 80 8A		sub r0, r0, r5 ; decrementar o tempo 
+ 367 012A 52 60		mov R2, #BLINK_TIME
+ 368 012C 00 B9		cmp r0, r2
+ 369 012E FB 4F		blo wait_led_off ; se for menor vai para o led off
+ 370 0130 7B 5B		b main_loop
+ 371           	
+ 372           	
+ 373           	; Rotina:    state_config
+ 374           	; Descricao: O LED L3 deverá apresentar uma luz amarela permanentemente acesa, enquanto os LED
+ 375           	;				L1 e L2 devem apresentar, respetivamente, luzes amarela e verde a piscarem ao ritmo de 0,5
+ 376           	;				segundos. O utilizador pode definir o valor do período de tempo CROSSING_TIME alterando a combinação
+ 377           	; 				nos bits da entrada TIME. O sistema tem um valor pré-definido de 10 segundos.
+ 378           	
+ 379           	state_config: 
+ 380 0132 00 63		mov R0, #MODE_MASK ;configuração do l3
+ 381 0134 01 63		mov r1, #MODE_YELLOW ;configuraçsão do l3
+ 382 0136 A1 5F		bl outport_write_bits ;configuração do l3
+ 383           	config_l1_l2:
+ 384 0138 30 60		mov R0, #TRAFFIC_MASK ;configuração do l1
+ 385 013A 31 60		mov R1, #TRAFFIC_LIGHT_YELLOW ;configuração do l1
+ 386 013C 9E 5F		bl outport_write_bits
+ 387 013E 93 5F		bl sysclk_get_ticks 
+ 388 0140 C0 60		mov r0, #PEDESTRIAN_MASK ;configuração do l2
+ 389 0142 81 60		mov r1, #PEDESTRIAN_LIGHT_G
+ 390 0144 9A 5F		bl outport_write_bits
+ 391 0146 8F 5F		bl sysclk_get_ticks  
+ 392 0148 05 B0		mov r5, r0
+ 393 014A 00 58		b  config_led_on
+ 394           	config_led_on:
+ 395 014C 8C 5F		bl sysclk_get_ticks
+ 396 014E 80 8A		sub r0, r0, r5 
+ 397 0150 52 60		mov R2, #BLINK_TIME
+ 398 0152 00 B9		cmp r0, r2
+ 399 0154 01 48		bhs if_2 ; se for maior ou igual vai para o if
+ 400 0156 FA 5B		b config_led_on ; se nao vai para o inicio fazendo um loop ate ser menor para puder desligar
+ 401           	if_2: 
+ 402 0158 00 58		b config_led_off
+ 403           	config_led_off:
+ 404 015A 30 60		mov r0, #TRAFFIC_MASK
+ 405 015C 01 60		mov r1, #0x00
+ 406 015E 8D 5F		bl outport_write_bits ; em vez do clear bits usamos o write bits para escrever o que ta no r1 (pôr a 0)
+ 407 0160 82 5F		bl sysclk_get_ticks
+ 408 0162 05 B0	   	mov r5, r0
+ 409 0164 C0 60		mov r0, #PEDESTRIAN_MASK
+ 410 0166 01 60		mov r1, #0x00
+ 411 0168 88 5F		bl outport_write_bits ; em vez do clear bits usamos o write bits para escrever o que ta no r1 (pôr a 0)
+ 412 016A 7D 5F		bl sysclk_get_ticks
+ 413 016C 05 B0	   	mov r5, r0
+ 414           	wait_led_config_off:
+ 415 016E 7B 5F		bl sysclk_get_ticks
+ 416 0170 80 8A		sub r0, r0, r5 ; decrementar o tempo 
+ 417 0172 52 60		mov R2, #BLINK_TIME
+ 418 0174 00 B9		cmp r0, r2
+ 419 0176 FB 4F		blo wait_led_config_off ; se for menor vai para o led off
+ 420 0178 3A 58		b get_CROSSING_TIME
+ 421 017A 56 5B		b main_loop
+ 422           		
+ 423           	
+ 424           	; Rotina:    state_peao
+ 425           	; Descricao: Neste estado o LED L1 apresenta uma luz vermelha permanentemente
+ 426           	;            acesa e o LED L2 apresenta uma luz verde permanentemente acesa. Não esquecer que o LED L3 continua acesso a verde.   
+ 427           	
+ 428           	state_peao:
+ 429 017C 23 60		mov r3, #STATE_PEAO ; R3= 2 (r3= estado)
+ 430 017E 30 60		mov R0, #TRAFFIC_MASK ;configuração do l1
+ 431 0180 11 60		mov R1, #TRAFFIC_LIGHT_R ;configuração do l1
+ 432 0182 7B 5F		bl outport_write_bits ;configuração do l1
+ 433 0184 C0 60		mov R0, #PEDESTRIAN_MASK ;configuração do l2
+ 434 0186 81 60		mov R1, #PEDESTRIAN_LIGHT_G ;configuração do l1
+ 435 0188 78 5F		bl outport_write_bits
+ 436 018A 00 63		mov R0, #MODE_MASK ;configuração do l3
+ 437 018C 01 62		mov r1, #MODE_G ;configuração do l1
+ 438 018E 75 5F		bl outport_write_bits
+ 439 0190 6A 5F		bl sysclk_get_ticks
+ 440 0192 05 B0	    mov r5, r0
+ 441           	crossing_time_on:
+ 442 0194 0A 5C		bl get_button ; r0 = BOTAO 
+ 443 0196 18 60		mov r8, #1 ; verificarse da com r1
+ 444 0198 00 BC		cmp r0,r8
+ 445 019A F0 43		beq state_peao ; se o resultado for =1 entro no state_peao
+ 446 019C 64 5F		bl sysclk_get_ticks
+ 447 019E 80 8A		sub r0, r0, r5 ; decrementar o tempo 
+ 448 01A0 00 BB		cmp r0, r6 
+ 449 01A2 01 48		bhs if_TIME ; se for maior ou igual vai para o if
+ 450 01A4 F7 5B		b crossing_time_on 
+ 451           	if_TIME:
+ 452 01A6 05 B0		mov r5, r0
+ 453 01A8 51 5B		b end_if
+ 454           		
+ 455           	; Rotina:    get_button
+ 456           	; Descricao: É lido o botão anterior para guardar e ler a posição atual do botao
+ 457           	;				caso o anterior seja =0, e o atual =1 vou para o true ou seja =1, se 
+ 458           	;    			o anterior for =0 e o atual =0 vou para =0, e assim sucessivamente, irei avaliar o estado do botao
+ 459           	; Saidas:    R0 
+ 460           	
+ 461           	get_button:
+ 462 01AA 0E 24	    push lr
+ 463 01AC 04 24	    push r4
+ 464 01AE 05 24	    push r5
+ 465 01B0 6E 5F	    bl inport_read ; r0 
+ 466 01B2 11 60	    mov r1, #PEDESTRIAN_BUTTON      ; o botao atual lido
+ 467 01B4 11 C0	    and r1, r1, r0                    ; aplica a mascara
+ 468 01B6 B5 0C	    ldr r5, previous_button_addr  ;guardar o botão anterior na variável global
+ 469 01B8 52 00	    ldr r2, [r5, #0]                  ;lê o valor do botão anterior em r2
+ 470 01BA 51 20	    str r1, [r5, #0]                  ; Atualiza o valor do botão anterior com o valor do botão atual que vai ser o novo antigo
+ 471 01BC 10 B9	    cmp r1, r2                       ; Compara o botão anterior com o atual
+ 472 01BE 01 4C	    blo if_transition             ; Se o botão anterior for =<0 (menor), vai para if_transition
+ 473 01C0 02 58	    b return_0
+ 474           	if_transition:
+ 475 01C2 10 60	    mov r0, #1            ;só no caso do valor anterior ser 0 e o valor atual ser 1 é que vai retornar 1
+ 476 01C4 01 58	    b end_get          
+ 477           	return_0:             
+ 478 01C6 00 60	    mov r0, #0          ; caso contrario vai retornar 0
+ 479           	end_get:
+ 480 01C8 04 04	    pop r4
+ 481 01CA 05 04	    pop r5
+ 482 01CC 0F 04	    pop pc
+ 483           	
+ 484           	previous_button_addr:
+ 485 01CE 12 02		.word previous_button
+ 486           		
+ 487           	; Rotina:    config_button
+ 488           	; Descricao: Caso o botão atual seja 0 irá retornar 0, se não se a mascar lida do botão for 1 retorna 1.
+ 489           	;Para depois na main avaliar o seu retorno caso seja 0 irá para o estado inicial (STATE_INICIAL), senão vai para o estado de 
+ 490           	; configuração (STATE_CONFIG)
+ 491           	; Saidas:    R0 
+ 492           	
+ 493           	config_button:
+ 494 01D0 0E 24	    push lr
+ 495 01D2 04 24	    push r4
+ 496 01D4 5C 5F	    bl inport_read ; r0 
+ 497 01D6 01 61	    mov r1, #CONFIG_BUTTON  ; o botao atual lido
+ 498 01D8 11 C0	    and r1, r1, r0  ; aplica a mascara
+ 499 01DA 04 60	    mov r4, #0
+ 500 01DC 10 BA	    cmp r1, r4
+ 501 01DE 01 40	    beq reutrn_0_config;o switch vai ser =0
+ 502 01E0 02 58	    b return_1_config; se o switch for =1
+ 503           	reutrn_0_config:
+ 504 01E2 00 60	    mov r0, #0 
+ 505 01E4 02 58	    b end_button
+ 506           	return_1_config:
+ 507 01E6 10 60	    mov r0, #1
+ 508 01E8 00 58	    b end_button
+ 509           	end_button:
+ 510 01EA 04 04	    pop r4
+ 511 01EC 0F 04	    pop pc
+ 512           		
+ 513           	; Rotina:    crossing_time
+ 514           	; Descricao: Rotina que establece o valor do sinal TIME utilizado para definir o tempo que o sinal verde
+ 515           	;            de travessia de peões deve estar aberto, em que os três bits do input (I5, I6, I7), 
+ 516           	;            especificam um conjunto de cinco valores distintos entre 10 a 60 segundos.
+ 517           	; Saidas:    R6
+ 518           	 
+ 519           	get_CROSSING_TIME:
+ 520 01EE 04 24		push R4
+ 521 01F0 05 24		push R5
+ 522 01F2 06 24		push r6
+ 523           		
+ 524 01F4 4C 5F		bl inport_read ; r0 
+ 525 01F6 04 B0	    mov R4,	R0 ; r4= r0
+ 526 01F8 05 6E		mov R5,#TIME  ; r5 = 0xE0
+ 527 01FA C4 C2		and R4, R4, R5     ; Máscara 11100000 para isolar os bits 5, 6 e 7 e movê-los para as posições 0, 1 e 2
+ 528 01FC C4 EA	    lsr r4, r4, #5     ; Desloca os bits para a direita (posições 0, 1 e 2) logo desloga 5 vezes
+ 529 01FE 61 0C		ldr r1, addr_CROSSING_TIME ; Tabela de mapeamento dos tempos (em segundos)
+ 530 0200 44 82		add r4,r4,r4 ; dar saltos de dois em dois
+ 531 0202 16 12		ldr r6, [r1, r4]; Calcula o endereço do tempo correspondente e carrega o valor do tempo da tabela
+ 532 0204 06 04		pop r6
+ 533 0206 05 04		pop r5
+ 534 0208 04 04		pop r4 
+ 535 020A 0E 5B		b main_loop
+ 536           	
+ 537           	
+ 538           	addr_CROSSING_TIME:
+ 539 020C 16 02		.word CROSSING_TIME
+ 540           		
+ 541           	; Seccao:    .data
+ 542           	; Descricao: Guarda as variáveis globais com um valor inicial definido
+ 543           	;
+ 544           	    .data
+ 545           	outport_img:
+ 546 020E 00   		.space	1
+ 547           	
+ 548 020F 00  		.align
+ 549           	sysclk: ; variável global para contagem de ticks
+ 550 0210 00   		.space	2
+ 550 0211 00
+ 551           		
+ 552           	previous_button: ; variável global do PEDESTRIAN_BUTTON
+ 553 0212 00   		.space 2
+ 553 0213 00
+ 554           	
+ 555           	counter: 
+ 556 0214 00   		.space 2
+ 556 0215 00
+ 557          		.align
+ 558           	
+ 559           	CROSSING_TIME:
+ 560          	.word 100, 200, 400, 500, 600, 100, 100, 100  ;cada um corresponde respetivamente aos valores 000, 001, 010, 011, 100, 
+ 560 0216 64 00 C8 00 90 01 F4 01 58 02 64 00 64 00 64 00
+ 561           	;101 (não irá ser usado),110 (não irá ser usado), 111 (não irá ser usado).
+ 562           	
+ 563           	; Seccao:    stack
+ 564           	; Descricao: Implementa a pilha com o tamanho definido pelo simbolo STACK_SIZE
+ 565           	;
+ 566           		.stack    ;implementa a pilha com o tamanho definido pelo simbolo STACK_SIZE
+ 567 0226 00   	    .space    STACK_SIZE
+ 567 .... ..
+ 567 0265 00
+ 568           	stack_top:
+ 568           	
